@@ -31,7 +31,6 @@ dataset/raw/
 # Large model weights exceeding GitHub's 100 MB file limit
 # (Host via GitHub Releases, Hugging Face, or Google Drive and download automatically in app.py)
 models/vgg16_fine_tuned.keras
-models/vgg16_feature_extraction.keras
 
 # Temporary / local artifacts
 *.log
