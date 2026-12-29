@@ -384,7 +384,10 @@ def render_predict_tab(selected_model_label: Optional[str], class_names: List[st
     try:
         model = load_trained_model(filename)
     except Exception as exc:
+        import traceback
         st.error(f"Failed to load model `{filename}`: {exc}")
+        with st.expander("Technical error details"):
+            st.code(traceback.format_exc())
         return
 
     if model is None:

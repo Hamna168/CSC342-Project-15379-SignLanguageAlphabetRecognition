@@ -1,5 +1,6 @@
-# Core Deep Learning & App Dependencies (Streamlit Community Cloud compatible)
-tensorflow>=2.16.0
+# Core Deep Learning & App Dependencies (matches Colab training versions)
+tensorflow==2.22.0
+keras==3.13.2
 streamlit>=1.36.0
 numpy>=1.26.0
 pandas>=2.1.0
