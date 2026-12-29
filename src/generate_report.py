@@ -318,7 +318,7 @@ def build_report(output_path: Path = OUTPUT_DOCX) -> Path:
             ["Presentation Date", PRESENTATION_DATE],
             ["Dataset Source", DATASET_URL],
             ["GitHub Repository", GITHUB_REPO_URL],
-            ["Live Streamlit App URL", "[PENDING — insert deployed https://<app>.streamlit.app URL]"],
+            ["Live Streamlit App URL", "https://csc342-project-15379-sign-language-alphabet-recognition.streamlit.app"],
         ],
         col_widths=[2.4, 4.3],
     )
@@ -686,9 +686,7 @@ def build_report(output_path: Path = OUTPUT_DOCX) -> Path:
     add_body(doc, "Platform: Streamlit Community Cloud (https://share.streamlit.io/)")
     add_body(
         doc,
-        "Live Application URL: [PENDING — paste your deployed https://<app-name>.streamlit.app link here]",
-        italic=True,
-        color=RED_RGB,
+        "Live Application URL: https://csc342-project-15379-sign-language-alphabet-recognition.streamlit.app",
     )
 
     # =========================================================================

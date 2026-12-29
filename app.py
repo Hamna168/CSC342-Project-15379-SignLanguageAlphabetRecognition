@@ -147,15 +147,115 @@ def _ensure_model_file(model_filename: str) -> Optional[Path]:
     return model_path
 
 
+def _build_vgg16_architecture(num_classes: int):
+    """Reconstruct exact VGG16 transfer learning architecture for fallback weight loading."""
+    import tensorflow as tf
+    from tensorflow.keras import layers, models
+
+    base = tf.keras.applications.VGG16(
+        weights=None,
+        include_top=False,
+        input_shape=(IMG_SIZE[0], IMG_SIZE[1], 3),
+    )
+    inp = layers.Input(shape=(IMG_SIZE[0], IMG_SIZE[1], 3))
+    x = base(inp, training=False)
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dense(256, activation="relu")(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Dropout(0.5)(x)
+    out = layers.Dense(num_classes, activation="softmax")(x)
+    return models.Model(inp, out, name="VGG16_Fine_Tuned")
+
+
+def _build_custom_cnn_architecture(num_classes: int):
+    """Reconstruct exact Custom CNN architecture for fallback weight loading."""
+    from tensorflow.keras import layers, models
+
+    inp = layers.Input(shape=(IMG_SIZE[0], IMG_SIZE[1], 3))
+    x = layers.Conv2D(32, 3, padding="same", use_bias=False)(inp)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.Conv2D(32, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling2D(2)(x)
+    x = layers.Dropout(0.20)(x)
+
+    x = layers.Conv2D(64, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.Conv2D(64, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling2D(2)(x)
+    x = layers.Dropout(0.25)(x)
+
+    x = layers.Conv2D(128, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.Conv2D(128, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling2D(2)(x)
+    x = layers.Dropout(0.30)(x)
+
+    x = layers.Conv2D(256, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling2D(2)(x)
+    x = layers.Dropout(0.35)(x)
+
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dense(256, use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.Dropout(0.50)(x)
+    out = layers.Dense(num_classes, activation="softmax")(x)
+    return models.Model(inp, out, name="Custom_CNN")
+
+
 @st.cache_resource(show_spinner="Loading trained deep learning model...")
 def load_trained_model(model_filename: str):
-    """Load a trained Keras model from models/ directory (or download if configured)."""
+    """Load a trained Keras model from models/ directory (or download if configured).
+
+    Uses `compile=False` first to avoid optimizer deserialization errors across
+    TF/Keras versions, and falls back to reconstructing the exact architecture and
+    loading `model.weights.h5` directly from the `.keras` archive if needed.
+    """
+    import tempfile
+    import zipfile
     import tensorflow as tf
 
     model_path = _ensure_model_file(model_filename)
     if model_path is None or not model_path.exists():
         return None
-    return tf.keras.models.load_model(str(model_path))
+
+    # Primary: load without optimizer state (fastest & cleanest for inference)
+    try:
+        return tf.keras.models.load_model(str(model_path), compile=False)
+    except Exception:
+        pass
+
+    # Fallback: rebuild exact architecture and load raw HDF5 weights from inside .keras zip
+    num_classes = len(load_class_names())
+    if "vgg16" in model_filename.lower():
+        model = _build_vgg16_architecture(num_classes)
+    elif "custom_cnn" in model_filename.lower():
+        model = _build_custom_cnn_architecture(num_classes)
+    else:
+        raise RuntimeError(f"Unsupported model file for fallback loader: {model_filename}")
+
+    with zipfile.ZipFile(str(model_path), "r") as zf:
+        with tempfile.NamedTemporaryFile(suffix=".weights.h5", delete=False) as tmp:
+            tmp.write(zf.read("model.weights.h5"))
+            tmp_weights_path = tmp.name
+
+    try:
+        model.load_weights(tmp_weights_path)
+    finally:
+        Path(tmp_weights_path).unlink(missing_ok=True)
+
+    return model
 
 
 def preprocess_image(image: Image.Image, mode: str) -> np.ndarray:

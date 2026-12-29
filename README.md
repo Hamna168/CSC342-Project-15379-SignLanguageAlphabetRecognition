@@ -17,7 +17,7 @@
 | **Institution** | City University of Science & Information Technology, Peshawar |
 | **Presentation Date** | Wednesday, 30 December 2026 |
 | **GitHub Repository** | [CSC342-Project-15379-SignLanguageAlphabetRecognition](https://github.com/Hamna168/CSC342-Project-15379-SignLanguageAlphabetRecognition) |
-| **Live Streamlit App** | `[Add your deployed https://<app>.streamlit.app URL after deploying]` |
+| **Live Streamlit App** | [csc342-project-15379-sign-language-alphabet-recognition.streamlit.app](https://csc342-project-15379-sign-language-alphabet-recognition.streamlit.app) |
 
 ---
 
