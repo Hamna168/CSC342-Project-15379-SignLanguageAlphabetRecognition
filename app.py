@@ -13,6 +13,7 @@ captured hand images. No predictions are ever hardcoded.
 import json
 from pathlib import Path
 from typing import List, Optional, Tuple
+import urllib.request
 
 import numpy as np
 import pandas as pd
@@ -43,6 +44,15 @@ MODEL_OPTIONS = {
     "VGG16 Fine-Tuned (Recommended)": ("vgg16_fine_tuned.keras", "vgg16"),
     "VGG16 Feature Extraction (Frozen Base)": ("vgg16_feature_extraction.keras", "vgg16"),
     "Custom CNN (From Scratch)": ("custom_cnn.keras", "rescale"),
+}
+
+# Direct download URLs for large .keras files (>100 MB, hosted outside Git history).
+# Upload models/vgg16_fine_tuned.keras to a GitHub Release asset and paste the URL below,
+# OR set VGG16_FT_URL in Streamlit Community Cloud -> App Settings -> Secrets.
+MODEL_DOWNLOAD_URLS = {
+    "vgg16_fine_tuned.keras": "",
+    "vgg16_feature_extraction.keras": "",
+    "custom_cnn.keras": "",
 }
 
 IMG_SIZE = (128, 128)
@@ -102,13 +112,48 @@ def load_class_names() -> List[str]:
     return CLASS_NAMES_DEFAULT
 
 
+def _get_model_url(model_filename: str) -> str:
+    """Look up a remote download URL from Streamlit secrets or MODEL_DOWNLOAD_URLS."""
+    secret_keys = {
+        "vgg16_fine_tuned.keras": "VGG16_FT_URL",
+        "vgg16_feature_extraction.keras": "VGG16_FE_URL",
+        "custom_cnn.keras": "CUSTOM_CNN_URL",
+    }
+    key = secret_keys.get(model_filename)
+    if key:
+        try:
+            if key in st.secrets and st.secrets[key]:
+                return str(st.secrets[key]).strip()
+        except Exception:
+            pass
+    return MODEL_DOWNLOAD_URLS.get(model_filename, "").strip()
+
+
+def _ensure_model_file(model_filename: str) -> Optional[Path]:
+    """Return local model path, downloading from remote URL if configured and missing."""
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    model_path = MODELS_DIR / model_filename
+    if model_path.exists():
+        return model_path
+
+    url = _get_model_url(model_filename)
+    if not url:
+        return None
+
+    tmp_path = model_path.with_suffix(".keras.tmp")
+    with st.spinner(f"Downloading `{model_filename}` from remote host (first run only)..."):
+        urllib.request.urlretrieve(url, str(tmp_path))
+        tmp_path.replace(model_path)
+    return model_path
+
+
 @st.cache_resource(show_spinner="Loading trained deep learning model...")
 def load_trained_model(model_filename: str):
-    """Load a trained Keras model from models/ directory."""
+    """Load a trained Keras model from models/ directory (or download if configured)."""
     import tensorflow as tf
 
-    model_path = MODELS_DIR / model_filename
-    if not model_path.exists():
+    model_path = _ensure_model_file(model_filename)
+    if model_path is None or not model_path.exists():
         return None
     return tf.keras.models.load_model(str(model_path))
 
@@ -153,10 +198,10 @@ def predict_sign(model, image: Image.Image, mode: str, class_names: List[str]) -
 
 
 def get_available_models() -> List[str]:
-    """Return display names of models that actually exist on disk."""
+    """Return display names of models that exist locally or have a configured download URL."""
     available = []
     for label, (filename, _) in MODEL_OPTIONS.items():
-        if (MODELS_DIR / filename).exists():
+        if (MODELS_DIR / filename).exists() or bool(_get_model_url(filename)):
             available.append(label)
     return available
 
