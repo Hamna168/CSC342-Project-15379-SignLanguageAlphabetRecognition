@@ -50,7 +50,7 @@ MODEL_OPTIONS = {
 # Upload models/vgg16_fine_tuned.keras to a GitHub Release asset and paste the URL below,
 # OR set VGG16_FT_URL in Streamlit Community Cloud -> App Settings -> Secrets.
 MODEL_DOWNLOAD_URLS = {
-    "vgg16_fine_tuned.keras": "",
+    "vgg16_fine_tuned.keras": "https://github.com/Hamna168/CSC342-Project-15379-SignLanguageAlphabetRecognition/releases/download/v1.0/vgg16_fine_tuned.keras",
     "vgg16_feature_extraction.keras": "",
     "custom_cnn.keras": "",
 }
