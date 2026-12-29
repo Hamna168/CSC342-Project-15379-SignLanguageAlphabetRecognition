@@ -159,13 +159,15 @@ Then open the local URL printed in the terminal (usually `http://localhost:8501`
 
 ## Evaluation Results (Three-Way Comparison)
 
-> **Note:** Populate this table automatically after running `notebooks/model_training.ipynb` or `src/train_and_evaluate.py` (values are copied from `results/model_comparison.csv`). No fabricated numbers are included.
+Evaluated on the strictly held-out 15% test set (**13,050 images** across 29 balanced classes; `128 × 128 × 3` resolution; trained on Google Colab T4 GPU via `notebooks/model_training.ipynb`):
 
-| Model | Test Loss | Accuracy | Precision | Recall | F1-Score | Training Time (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Custom CNN | Pending | Pending | Pending | Pending | Pending | Pending |
-| VGG16 Feature Extraction | Pending | Pending | Pending | Pending | Pending | Pending |
-| VGG16 Fine-Tuned | Pending | Pending | Pending | Pending | Pending | Pending |
+| Model | Test Loss | Accuracy | Precision | Recall | F1-Score | Training Time (s) | Epochs | Trainable Params | Total Params |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Custom CNN** | `0.00071` | **99.985%** | 99.985% | 99.985% | 99.985% | 6,289.28 s | 20 | 656,381 | 658,301 |
+| **VGG16 Feature Extraction** | `0.34378` | **88.567%** | 89.697% | 88.567% | 88.732% | 4,134.54 s | 12 | 139,293 | 14,854,493 |
+| **VGG16 Fine-Tuned** | `0.00335` | **99.954%** | 99.954% | 99.954% | 99.954% | 3,421.86 s | 10 | 7,218,717 | 14,854,493 |
+
+All generated curves, confusion matrices, and the three-way comparison chart are saved in [`results/`](results/).
 
 ---
 
