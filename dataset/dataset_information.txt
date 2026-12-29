@@ -1,0 +1,50 @@
+ASL Alphabet Dataset Information
+================================
+
+Project: TL-06 - Sign Language Alphabet Recognition
+Student: Hamna Qayum (Registration ID: 15379)
+Course: CSC-342(L) Artificial Neural Networks and Deep Learning
+Institution: City University of Science & Information Technology, Peshawar
+
+Original Dataset Source
+-----------------------
+Name: ASL Alphabet
+Platform: Kaggle
+URL: https://www.kaggle.com/datasets/grassknoted/asl-alphabet
+Uploader/Author: Akash (grassknoted)
+
+Dataset Structure & Size
+------------------------
+- Total training images: 87,000 RGB images (200 x 200 pixels)
+- Number of classes: 29 (3,000 images per class)
+  * 26 alphabet letters: A, B, C, D, E, F, G, H, I, J, K, L, M,
+                         N, O, P, Q, R, S, T, U, V, W, X, Y, Z
+  * 3 special classes:   del, nothing, space
+- Official test folder: 29 sample test images (1 per class)
+
+Note on Splitting Strategy
+--------------------------
+Because the official Kaggle test folder contains only 29 images (1 per class),
+our pipeline uses the 87,000 images in `asl_alphabet_train/` and performs a
+strict, stratified split:
+  - Training Set:   70% (60,900 images)
+  - Validation Set: 15% (13,050 images)
+  - Test Set:       15% (13,050 images)
+The test set is kept strictly isolated during training, augmentation, and
+hyperparameter selection to prevent data leakage.
+
+How to Download
+---------------
+Option 1 (Recommended — kagglehub, no manual upload):
+  pip install kagglehub
+  python -c "import kagglehub; print(kagglehub.dataset_download('grassknoted/asl-alphabet'))"
+
+Option 2 (Manual):
+  1. Visit https://www.kaggle.com/datasets/grassknoted/asl-alphabet
+  2. Click "Download" and extract the archive into `dataset/`.
+  3. Ensure class folders reside at `dataset/asl_alphabet_train/<class_name>/`.
+
+Option 3 (Kaggle CLI):
+  pip install kaggle
+  # Place your kaggle.json token in ~/.kaggle/kaggle.json (DO NOT commit it!)
+  kaggle datasets download -d grassknoted/asl-alphabet -p dataset --unzip
