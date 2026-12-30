@@ -73,7 +73,6 @@ See [`dataset/dataset_information.txt`](dataset/dataset_information.txt) for dow
 - **Visualization:** Matplotlib, Seaborn
 - **Web App & Deployment:** Streamlit, Streamlit Community Cloud
 - **Version Control:** Git & GitHub
-- **Reporting:** python-docx (Word report)
 
 ---
 
@@ -92,8 +91,7 @@ CSC342-Project-15379-SignLanguageAlphabetRecognition/
 │   ├── config.py                       # Paths, constants & hyperparameters
 │   ├── data_loader.py                  # Stratified 70/15/15 split & tf.data pipelines
 │   ├── models.py                       # Custom CNN, VGG16 FE & VGG16 FT builders
-│   ├── train_and_evaluate.py           # End-to-end training & evaluation CLI
-│   └── generate_report.py              # Builds the Word report (.docx) from real results
+│   └── train_and_evaluate.py           # End-to-end training & evaluation CLI
 ├── models/                             # Saved .keras models & class_names.json
 ├── results/                            # Curves, confusion matrices, CSV & JSON metrics
 └── screenshots/                        # Streamlit application screenshots
@@ -163,9 +161,9 @@ Evaluated on the strictly held-out 15% test set (**13,050 images** across 29 bal
 
 | Model | Test Loss | Accuracy | Precision | Recall | F1-Score | Training Time (s) | Epochs | Trainable Params | Total Params |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Custom CNN** | `0.00071` | **99.985%** | 99.985% | 99.985% | 99.985% | 6,289.28 s | 20 | 656,381 | 658,301 |
-| **VGG16 Feature Extraction** | `0.34378` | **88.567%** | 89.697% | 88.567% | 88.732% | 4,134.54 s | 12 | 139,293 | 14,854,493 |
-| **VGG16 Fine-Tuned** | `0.00335` | **99.954%** | 99.954% | 99.954% | 99.954% | 3,421.86 s | 10 | 7,218,717 | 14,854,493 |
+| **Custom CNN** | `0.00076` | **99.954%** | 99.954% | 99.954% | 99.954% | 6,416.16 s | 20 | 656,381 | 658,301 |
+| **VGG16 Feature Extraction** | `0.37217` | **87.571%** | 89.385% | 87.571% | 87.926% | 4,088.88 s | 12 | 139,293 | 14,854,493 |
+| **VGG16 Fine-Tuned** | `0.03185` | **99.609%** | 99.618% | 99.609% | 99.609% | 2,833.15 s | 8 | 7,218,717 | 14,854,493 |
 
 All generated curves, confusion matrices, and the three-way comparison chart are saved in [`results/`](results/).
 
@@ -176,12 +174,3 @@ Place screenshots of your deployed Streamlit app in `screenshots/` and reference
 - `screenshots/application_home.png`
 - `screenshots/application_prediction.png`
 - `screenshots/application_comparison.png`
-
----
-
-## Regenerating the Word Report
-After training finishes and screenshots are added:
-```bash
-python -m src.generate_report
-```
-This builds `CSC342_TL06_15379_HamnaQayum_Report.docx` automatically with real metrics, comparison tables, embedded graphs, and screenshots.
